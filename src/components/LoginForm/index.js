@@ -8,36 +8,38 @@ import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import logo from '../../assets/logo.svg';
+import { validateLoginForm, isFormValid } from './validation';
 
 
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
+  const [errors, setErrors] = useState({ email: '', password: '' });
+
   const validateForm = (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget);
     const email = data.get('email');
     const password = data.get('password');
 
-    // Add validation code here
-
+    const validationErrors = validateLoginForm(email, password);
+    setErrors(validationErrors);
+    return isFormValid(validationErrors);
   }
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    console.log({
-      email: data.get('email'),
-      password: data.get('password'),
-    });
-    validateForm(event);
-    setShowAlert("Login Successful");
+    if (validateForm(event)) {
+      setShowAlert("Login Successful");
+    } else {
+      setShowAlert(false);
+    }
   };
 
   return (
     <>
       {showAlert &&
         <Snackbar
-          open={showAlert}
+          open={Boolean(showAlert)}
           autoHideDuration={6000}
           onClose={() => setShowAlert(false)}
           message={showAlert}
@@ -87,6 +89,8 @@ export default function LoginForm() {
               name="email"
               autoComplete="email"
               autoFocus
+              error={Boolean(errors.email)}
+              helperText={errors.email}
             />
             <TextField
               margin="normal"
@@ -97,6 +101,8 @@ export default function LoginForm() {
               type="password"
               id="password"
               autoComplete="current-password"
+              error={Boolean(errors.password)}
+              helperText={errors.password}
             />
             <Button
               type="submit"
